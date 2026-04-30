@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Failed Test Cases</title>
+    <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #0066ff;
+            --warning: #ff9500;
+            --danger: #ff3b30;
+            --dark-bg: #0a0e27;
+            --dark-card: #13182e;
+            --dark-border: #202a48;
+            --text-primary: #f0f3ff;
+            --text-secondary: #a0aac4;
+            --shadow-lg: 0 12px 32px rgba(0, 0, 0, 0.4);
+        }
+
+        html, body {
+            min-height: 100vh;
+            background: linear-gradient(135deg, var(--dark-bg) 0%, #0f1229 100%);
+            color: var(--text-primary);
+            font-family: "Sora", "Segoe UI", sans-serif;
+        }
+
+        body {
+            padding: 40px 20px;
+        }
+
+        .container {
+            max-width: 1080px;
+            margin: 0 auto;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 28px;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+
+        .header h1 {
+            font-size: 32px;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--danger) 0%, #ff6b5b 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .header p {
+            margin-top: 8px;
+            color: var(--text-secondary);
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 10px 18px;
+            border-radius: 8px;
+            font-weight: 700;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-block;
+            transition: all 0.2s ease;
+            border: 1px solid transparent;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #0052cc;
+            transform: translateY(-1px);
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.04);
+            border-color: var(--dark-border);
+            color: var(--text-primary);
+        }
+
+        .btn-secondary:hover {
+            border-color: var(--primary);
+            color: #9ec2ff;
+        }
+
+        .table-card {
+            background: var(--dark-card);
+            border: 1px solid var(--dark-border);
+            border-radius: 14px;
+            padding: 24px;
+            box-shadow: var(--shadow-lg);
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        thead {
+            background: rgba(0, 102, 255, 0.05);
+        }
+
+        th {
+            padding: 14px;
+            text-align: left;
+            font-weight: 700;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            font-size: 12px;
+            letter-spacing: 0.06em;
+            border-bottom: 1px solid var(--dark-border);
+        }
+
+        td {
+            padding: 14px;
+            border-bottom: 1px solid var(--dark-border);
+            color: var(--text-primary);
+            vertical-align: top;
+        }
+
+        tbody tr:hover {
+            background: rgba(0, 102, 255, 0.05);
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .btn-small {
+            padding: 6px 12px;
+            font-size: 12px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-block;
+            transition: all 0.2s ease;
+        }
+
+        .btn-view {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-edit {
+            background: var(--warning);
+            color: #161616;
+        }
+
+        .btn-delete {
+            background: var(--danger);
+            color: white;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--text-secondary);
+        }
+
+        .empty-state h3 {
+            font-size: 20px;
+            margin-bottom: 10px;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="header">
+        <div>
+            <h1>Failed Test Cases</h1>
+            <p>View, update, export, and manage failed test case records.</p>
+        </div>
+
+        <div class="header-actions">
+            <a th:href="@{/failed-tests/download-excel}" class="btn btn-secondary">Download Excel</a>
+            <a th:href="@{/failed-tests/add}" class="btn btn-primary">Add New</a>
+        </div>
+    </div>
+
+    <div class="table-card">
+        <div th:if="${#lists.isEmpty(failedTests)}" class="empty-state">
+            <h3>No failed test cases found</h3>
+            <p>Start by adding a new failed test case.</p>
+        </div>
+
+        <table th:if="${not #lists.isEmpty(failedTests)}">
+            <thead>
+            <tr>
+                <th>ID</th>
+                <th>Test Case ID</th>
+                <th>Feature</th>
+                <th>Environment</th>
+                <th>Status</th>
+                <th>Failure Reason</th>
+                <th>Actions</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="test : ${failedTests}">
+                <td th:text="${test.id}">-</td>
+                <td th:text="${test.testCaseId}">-</td>
+                <td th:text="${test.feature}">-</td>
+                <td th:text="${test.environment != null && !#strings.isEmpty(test.environment) ? test.environment : 'N/A'}">-</td>
+                <td th:text="${test.status != null ? test.status : 'OPEN'}">OPEN</td>
+                <td th:text="${#strings.abbreviate(test.failureReason, 50)}">-</td>
+                <td>
+                    <div class="action-buttons">
+                        <a th:href="@{/failed-tests/view/{id}(id=${test.id})}" class="btn-small btn-view">View</a>
+                        <a th:href="@{/failed-tests/edit/{id}(id=${test.id})}" class="btn-small btn-edit">Edit</a>
+                        <a th:href="@{/failed-tests/delete/{id}(id=${test.id})}" class="btn-small btn-delete" onclick="return confirm('Delete this test case?');">Delete</a>
+                    </div>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Update Failed Test Case</title>
+    <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        :root {
+            --primary: #0066ff;
+            --warning: #ff9500;
+            --dark-bg: #0a0e27;
+            --dark-card: #13182e;
+            --dark-border: #202a48;
+            --text-primary: #f0f3ff;
+            --text-secondary: #a0aac4;
+            --text-tertiary: #7a83a1;
+            --shadow-lg: 0 12px 32px rgba(0, 0, 0, 0.4);
+        }
+
+        html, body {
+            min-height: 100vh;
+            background: linear-gradient(135deg, var(--dark-bg) 0%, #0f1229 100%);
+            color: var(--text-primary);
+            font-family: "Sora", "Segoe UI", sans-serif;
+        }
+
+        body {
+            padding: 32px 20px;
+        }
+
+        .container {
+            max-width: 980px;
+            margin: 0 auto;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 28px;
+            flex-wrap: wrap;
+        }
+
+        .header h1 {
+            font-size: 30px;
+            margin-bottom: 8px;
+            background: linear-gradient(135deg, var(--warning) 0%, #ffbd59 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .header p {
+            color: var(--text-secondary);
+        }
+
+        .badge {
+            padding: 8px 14px;
+            border-radius: 999px;
+            background: rgba(255, 149, 0, 0.14);
+            color: #ffbd59;
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+        }
+
+        .card {
+            background: var(--dark-card);
+            border: 1px solid var(--dark-border);
+            border-radius: 16px;
+            padding: 32px;
+            box-shadow: var(--shadow-lg);
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 18px;
+        }
+
+        .field,
+        .field-wide {
+            margin-bottom: 18px;
+        }
+
+        .field-wide {
+            grid-column: 1 / -1;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: var(--text-secondary);
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+        }
+
+        input,
+        textarea,
+        select {
+            width: 100%;
+            padding: 12px 14px;
+            border: 1px solid var(--dark-border);
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.03);
+            color: var(--text-primary);
+            font: inherit;
+        }
+
+        textarea {
+            min-height: 110px;
+            resize: vertical;
+        }
+
+        input::placeholder,
+        textarea::placeholder {
+            color: var(--text-tertiary);
+        }
+
+        input:focus,
+        textarea:focus,
+        select:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(0, 102, 255, 0.18);
+        }
+
+        .helper {
+            margin-top: 6px;
+            color: var(--text-tertiary);
+            font-size: 12px;
+        }
+
+        .actions {
+            display: flex;
+            gap: 12px;
+            justify-content: flex-end;
+            margin-top: 12px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 12px 20px;
+            border-radius: 10px;
+            border: 1px solid transparent;
+            color: #fff;
+            text-decoration: none;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.2s ease;
+        }
+
+        .btn-secondary {
+            background: transparent;
+            border-color: var(--dark-border);
+            color: var(--text-primary);
+        }
+
+        .btn-secondary:hover {
+            border-color: var(--primary);
+            color: #9ec2ff;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--warning) 0%, #ffbd59 100%);
+            color: #171717;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-1px);
+        }
+
+        @media (max-width: 768px) {
+            .card {
+                padding: 22px;
+            }
+
+            .grid {
+                grid-template-columns: 1fr;
+            }
+
+            .actions {
+                flex-direction: column;
+            }
+
+            .btn {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="header">
+        <div>
+            <h1>Update Failed Test Case</h1>
+            <p>Edit the existing `FailedTestCase` entry with standard Spring MVC form binding.</p>
+        </div>
+        <div class="badge">Edit Entry</div>
+    </div>
+
+    <div class="card">
+        <form th:action="@{/failed-tests/update/{id}(id=${failedTest.id})}" th:object="${failedTest}" method="post">
+            <div class="grid">
+                <div class="field">
+                    <label for="testCaseId">Test Case ID</label>
+                    <input id="testCaseId" type="text" th:field="*{testCaseId}" required>
+                </div>
+
+                <div class="field">
+                    <label for="feature">Feature</label>
+                    <input id="feature" type="text" th:field="*{feature}" required>
+                </div>
+
+                <div class="field-wide">
+                    <label for="testScenario">Test Scenario</label>
+                    <textarea id="testScenario" th:field="*{testScenario}" required></textarea>
+                </div>
+
+                <div class="field-wide">
+                    <label for="testSteps">Test Steps</label>
+                    <textarea id="testSteps" th:field="*{testSteps}" required></textarea>
+                </div>
+
+                <div class="field-wide">
+                    <label for="expectedResult">Expected Result</label>
+                    <textarea id="expectedResult" th:field="*{expectedResult}" required></textarea>
+                </div>
+
+                <div class="field-wide">
+                    <label for="actualResult">Actual Result</label>
+                    <textarea id="actualResult" th:field="*{actualResult}" required></textarea>
+                </div>
+
+                <div class="field-wide">
+                    <label for="failureReason">Failure Reason</label>
+                    <textarea id="failureReason" th:field="*{failureReason}" required></textarea>
+                </div>
+
+                <div class="field">
+                    <label for="environment">Environment</label>
+                    <select id="environment" th:field="*{environment}">
+                        <option value="">Select environment</option>
+                        <option value="Development">Development</option>
+                        <option value="QA">QA</option>
+                        <option value="Staging">Staging</option>
+                        <option value="Production">Production</option>
+                    </select>
+                </div>
+
+                <div class="field">
+                    <label for="status">Status</label>
+                    <select id="status" th:field="*{status}">
+                        <option value="OPEN">OPEN</option>
+                        <option value="CLOSED">CLOSED</option>
+                    </select>
+                </div>
+
+                <div class="field">
+                    <label for="executionTime">Execution Time</label>
+                    <input id="executionTime" type="text" th:field="*{executionTime}">
+                </div>
+
+                <div class="field">
+                    <label for="screenshotPath">Screenshot Path</label>
+                    <input id="screenshotPath" type="text" th:field="*{screenshotPath}">
+                </div>
+
+                <div class="field-wide">
+                    <label for="errorLog">Error Log</label>
+                    <textarea id="errorLog" th:field="*{errorLog}"></textarea>
+                    <div class="helper">This now maps directly to `FailedTestCase.errorLog`.</div>
+                </div>
+            </div>
+
+            <div class="actions">
+                <a th:href="@{/failed-tests/view/{id}(id=${failedTest.id})}" class="btn btn-secondary">Back to Details</a>
+                <button type="submit" class="btn btn-primary">Update Failed Test</button>
+            </div>
+        </form>
+    </div>
+</div>
+</body>
+</html>

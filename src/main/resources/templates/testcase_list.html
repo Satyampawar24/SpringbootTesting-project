@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Case List</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        @import url('https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap');
+
+        :root {
+            --primary: #0066ff;
+            --primary-light: #0080ff;
+            --primary-dark: #0052cc;
+            --success: #00a651;
+            --warning: #ff9500;
+            --danger: #ff3b30;
+            --dark-bg: #0a0e27;
+            --dark-card: #13182e;
+            --dark-border: #202a48;
+            --text-primary: #f0f3ff;
+            --text-secondary: #a0aac4;
+            --text-tertiary: #7a83a1;
+            --shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+            --shadow-lg: 0 12px 32px rgba(0, 0, 0, 0.4);
+        }
+
+        body {
+            font-family: 'Sora', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, var(--dark-bg) 0%, #0f1229 100%);
+            color: var(--text-primary);
+            min-height: 100vh;
+            padding: 40px 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        /* Header Section */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 40px;
+            animation: slideDown 0.6s ease-out;
+        }
+
+        .header-content h1 {
+            font-size: 32px;
+            font-weight: 700;
+            margin-bottom: 8px;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .header-content p {
+            color: var(--text-secondary);
+            font-size: 14px;
+        }
+
+        .add-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 12px 24px;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 12px rgba(0, 102, 255, 0.3);
+        }
+
+        .add-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(0, 102, 255, 0.4);
+        }
+
+        .add-btn:active {
+            transform: translateY(0);
+        }
+
+        /* Table Container */
+        .table-wrapper {
+            background: var(--dark-card);
+            border-radius: 12px;
+            border: 1px solid var(--dark-border);
+            overflow: hidden;
+            box-shadow: var(--shadow-lg);
+            animation: fadeInUp 0.6s ease-out 0.1s both;
+        }
+
+        .table-scroll {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        /* Table Head */
+        thead {
+            background: rgba(0, 102, 255, 0.05);
+            border-bottom: 1px solid var(--dark-border);
+        }
+
+        th {
+            padding: 16px 20px;
+            text-align: left;
+            font-weight: 600;
+            font-size: 13px;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        /* Table Body */
+        td {
+            padding: 16px 20px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.03);
+            font-size: 14px;
+            color: var(--text-primary);
+        }
+
+        tbody tr {
+            transition: all 0.3s ease;
+            animation: fadeIn 0.5s ease-out forwards;
+        }
+
+        tbody tr:nth-child(1) { animation-delay: 0.1s; }
+        tbody tr:nth-child(2) { animation-delay: 0.15s; }
+        tbody tr:nth-child(3) { animation-delay: 0.2s; }
+        tbody tr:nth-child(4) { animation-delay: 0.25s; }
+        tbody tr:nth-child(5) { animation-delay: 0.3s; }
+        tbody tr:nth-child(n+6) { animation: fadeIn 0.5s ease-out; }
+
+        tbody tr:hover {
+            background: rgba(0, 102, 255, 0.08);
+        }
+
+        /* Responsive Table */
+        @media (max-width: 1024px) {
+            th, td {
+                padding: 12px 14px;
+                font-size: 13px;
+            }
+        }
+
+        /* Status Badge */
+        .status {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-weight: 500;
+            font-size: 12px;
+            width: fit-content;
+        }
+
+        .status.pass {
+            background: rgba(0, 166, 81, 0.15);
+            color: var(--success);
+        }
+
+        .status.fail {
+            background: rgba(255, 59, 48, 0.15);
+            color: var(--danger);
+        }
+
+        .status.pending {
+            background: rgba(255, 149, 0, 0.15);
+            color: var(--warning);
+        }
+
+        .status.blocked {
+            background: rgba(160, 170, 196, 0.15);
+            color: var(--text-secondary);
+        }
+
+        .status.skip {
+            background: rgba(255, 149, 0, 0.15);
+            color: var(--warning);
+        }
+
+        .status-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: currentColor;
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        /* Action Buttons */
+        .actions {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 32px;
+            height: 32px;
+            border-radius: 6px;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 600;
+            border: 1px solid transparent;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-family: 'Geist Mono', monospace;
+        }
+
+        .btn-view {
+            background: rgba(0, 102, 255, 0.1);
+            color: var(--primary);
+            border-color: rgba(0, 102, 255, 0.2);
+        }
+
+        .btn-view:hover {
+            background: var(--primary);
+            color: white;
+            transform: scale(1.05);
+        }
+
+        .btn-edit {
+            background: rgba(0, 166, 81, 0.1);
+            color: var(--success);
+            border-color: rgba(0, 166, 81, 0.2);
+        }
+
+        .btn-edit:hover {
+            background: var(--success);
+            color: white;
+            transform: scale(1.05);
+        }
+
+        .btn-delete {
+            background: rgba(255, 59, 48, 0.1);
+            color: var(--danger);
+            border-color: rgba(255, 59, 48, 0.2);
+        }
+
+        .btn-delete:hover {
+            background: var(--danger);
+            color: white;
+            transform: scale(1.05);
+        }
+
+        .btn:active {
+            transform: scale(0.95);
+        }
+
+        /* Text Truncation */
+        .truncate {
+            max-width: 200px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .truncate-short {
+            max-width: 150px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--text-secondary);
+        }
+
+        .empty-state-icon {
+            font-size: 48px;
+            margin-bottom: 16px;
+            opacity: 0.5;
+        }
+
+        .empty-state-title {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: var(--text-primary);
+        }
+
+        /* Animations */
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                opacity: 1;
+            }
+            50% {
+                opacity: 0.5;
+            }
+        }
+
+        /* Scrollbar Styling */
+        .table-scroll::-webkit-scrollbar {
+            height: 6px;
+        }
+
+        .table-scroll::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .table-scroll::-webkit-scrollbar-thumb {
+            background: rgba(0, 102, 255, 0.3);
+            border-radius: 3px;
+        }
+
+        .table-scroll::-webkit-scrollbar-thumb:hover {
+            background: rgba(0, 102, 255, 0.5);
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <!-- Header -->
+    <div class="header">
+        <div class="header-content">
+            <h1>Test Cases</h1>
+            <p>Manage and track your test scenarios</p>
+        </div>
+        <a th:href="@{/testcase/add}" class="add-btn">+ Add Test Case</a>
+        <a th:href="@{/testcase/download-excel}" class="add-btn">+ Download File</a>
+    </div>
+
+    <!-- Table -->
+    <div class="table-wrapper">
+        <div class="table-scroll" th:if="${!testcases.isEmpty()}">
+            <table>
+                <thead>
+                <tr>
+                    <th style="width: 8%;">ID</th>
+                    <th style="width: 12%;">Feature</th>
+                    <th style="width: 15%;">Scenario</th>
+                    <th style="width: 12%;">Preconditions</th>
+                    <th style="width: 12%;">Steps</th>
+                    <th style="width: 10%;">Test Data</th>
+                    <th style="width: 10%;">Expected</th>
+                    <th style="width: 10%;">Actual</th>
+                    <th style="width: 8%;">Status</th>
+                    <th style="width: 12%; text-align: center;">Actions</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="tc : ${testcases}">
+                    <td>
+                        <span style="background: rgba(0,102,255,0.15); padding: 4px 8px; border-radius: 4px; font-weight: 600;">
+                            <span th:text="${tc.testCaseId}"></span>
+                        </span>
+                    </td>
+                    <td><span class="truncate-short" th:text="${tc.feature}"></span></td>
+                    <td><span class="truncate" th:text="${tc.testScenario}"></span></td>
+                    <td><span class="truncate-short" th:text="${tc.preconditions}"></span></td>
+                    <td><span class="truncate-short" th:text="${tc.testSteps}"></span></td>
+                    <td><span class="truncate-short" th:text="${tc.testData}"></span></td>
+                    <td><span class="truncate" th:text="${tc.expectedResult}"></span></td>
+                    <td><span class="truncate" th:text="${tc.actualResult}"></span></td>
+                    <td>
+                        <span th:class="'status ' + ${(tc.status != null) ? tc.status.name().toLowerCase() : 'pending'}"
+                              th:classappend="${(tc.status != null) ? tc.status.name().toLowerCase() : 'pending'}">
+                            <span class="status-dot"></span>
+                            <span th:text="${(tc.status != null) ? tc.status.name() : 'Pending'}"></span>
+                        </span>
+                    </td>
+                    <td style="text-align: center;">
+                        <div class="actions">
+                            <a th:href="@{/testcase/view/{id}(id=${tc.id})}"
+                               class="btn btn-view"
+                               title="View">👁</a>
+                            <a th:href="@{/testcase/edit/{id}(id=${tc.id})}"
+                               class="btn btn-edit"
+                               title="Edit">✎</a>
+                            <a th:href="@{/testcase/delete/{id}(id=${tc.id})}"
+                               class="btn btn-delete"
+                               title="Delete"
+                               onclick="return confirm('Are you sure? This action cannot be undone.')">🗑</a>
+                        </div>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Empty State -->
+        <div th:if="${testcases.isEmpty()}" class="empty-state">
+            <div class="empty-state-icon">📋</div>
+            <div class="empty-state-title">No Test Cases Yet</div>
+            <p>Create your first test case to get started</p>
+        </div>
+    </div>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Add Test Case</title>
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Inter:wght@300;400;500&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        :root {
+            --bg: #05070f;
+            --surface: #0d1120;
+            --glass: rgba(255,255,255,0.04);
+            --glass-border: rgba(255,255,255,0.09);
+            --accent: #6c63ff;
+            --accent2: #ff6584;
+            --text: #f0f0ff;
+            --muted: rgba(240,240,255,0.45);
+            --input-bg: rgba(255,255,255,0.05);
+            --input-border: rgba(255,255,255,0.1);
+            --success: #10b981;
+            --error: #ff6584;
+        }
+
+        html, body {
+            min-height: 100%;
+            font-family: 'Inter', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+        }
+
+        /* ── Background ── */
+        .bg { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
+        .bg-noise {
+            position: absolute; inset: 0;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.06'/%3E%3C/svg%3E");
+            opacity: .45;
+        }
+        .orb {
+            position: absolute; border-radius: 50%;
+            filter: blur(100px);
+            animation: drift 16s ease-in-out infinite alternate;
+        }
+        .orb-1 {
+            width: 500px; height: 500px;
+            background: radial-gradient(circle, rgba(108,99,255,.4) 0%, transparent 70%);
+            top: -140px; left: -120px; animation-duration: 18s;
+        }
+        .orb-2 {
+            width: 380px; height: 380px;
+            background: radial-gradient(circle, rgba(255,101,132,.3) 0%, transparent 70%);
+            bottom: 0; right: -80px; animation-duration: 22s; animation-delay: -7s;
+        }
+        @keyframes drift {
+            from { transform: translate(0,0) scale(1); }
+            to   { transform: translate(30px,20px) scale(1.08); }
+        }
+
+        /* ── Layout ── */
+        .scene {
+            position: relative; z-index: 1;
+            min-height: 100vh;
+            display: flex; align-items: flex-start; justify-content: center;
+            padding: 48px 24px 64px;
+        }
+
+        .page-wrap { width: 100%; max-width: 720px; }
+
+        /* ── Back link ── */
+        .back-link {
+            display: inline-flex; align-items: center; gap: 7px;
+            color: var(--muted); font-size: 13px; font-weight: 500;
+            text-decoration: none;
+            margin-bottom: 28px;
+            transition: color .2s;
+        }
+        .back-link:hover { color: var(--text); }
+        .back-link svg {
+            width: 16px; height: 16px;
+            stroke: currentColor; fill: none;
+            stroke-width: 2; stroke-linecap: round; stroke-linejoin: round;
+        }
+
+        /* ── Page header ── */
+        .page-header {
+            display: flex; align-items: center; gap: 18px;
+            margin-bottom: 32px;
+            animation: fadeUp .6s cubic-bezier(.22,1,.36,1) both;
+        }
+        .header-icon {
+            display: flex; align-items: center; justify-content: center;
+            width: 52px; height: 52px; flex-shrink: 0;
+            background: linear-gradient(135deg, var(--accent), var(--accent2));
+            border-radius: 14px;
+            box-shadow: 0 6px 24px rgba(108,99,255,.4);
+        }
+        .header-icon svg {
+            width: 26px; height: 26px;
+            stroke: #fff; fill: none;
+            stroke-width: 2; stroke-linecap: round; stroke-linejoin: round;
+        }
+        .header-text .eyebrow {
+            font-family: 'Space Mono', monospace;
+            font-size: 10px; letter-spacing: .15em;
+            color: var(--accent); text-transform: uppercase;
+            margin-bottom: 4px;
+        }
+        .header-text h1 {
+            font-family: 'Syne', sans-serif;
+            font-size: 1.75rem; font-weight: 800;
+            letter-spacing: -.03em; line-height: 1.1;
+        }
+        .header-text h1 span { color: var(--accent); }
+
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        /* ── Card ── */
+        .card {
+            background: var(--glass);
+            border: 1px solid var(--glass-border);
+            backdrop-filter: blur(28px) saturate(160%);
+            -webkit-backdrop-filter: blur(28px) saturate(160%);
+            border-radius: 24px;
+            padding: 40px 40px 36px;
+            box-shadow:
+                0 0 0 1px rgba(255,255,255,.04) inset,
+                0 32px 80px rgba(0,0,0,.5),
+                0 0 80px rgba(108,99,255,.08);
+            animation: fadeUp .6s .1s cubic-bezier(.22,1,.36,1) both;
+        }
+
+        /* ── Section dividers ── */
+        .section-label {
+            font-family: 'Space Mono', monospace;
+            font-size: 10px; letter-spacing: .14em;
+            text-transform: uppercase; color: var(--muted);
+            display: flex; align-items: center; gap: 10px;
+            margin: 28px 0 20px;
+        }
+        .section-label:first-child { margin-top: 0; }
+        .section-label::after {
+            content: ''; flex: 1; height: 1px;
+            background: var(--glass-border);
+        }
+
+        /* ── Fields ── */
+        .field { margin-bottom: 20px; }
+
+        .field-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+
+        label {
+            display: block;
+            font-size: 11.5px; font-weight: 500;
+            letter-spacing: .07em; text-transform: uppercase;
+            color: var(--muted);
+            margin-bottom: 7px;
+        }
+
+        .input-wrap { position: relative; display: flex; align-items: flex-start; }
+
+        .input-wrap .icon {
+            position: absolute; left: 14px; top: 14px;
+            width: 16px; height: 16px;
+            stroke: var(--muted); fill: none;
+            stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round;
+            pointer-events: none;
+            transition: stroke .2s;
+            z-index: 1;
+        }
+        .input-wrap:focus-within .icon { stroke: var(--accent); }
+
+        input[type="text"],
+        textarea {
+            width: 100%;
+            padding: 13px 14px 13px 42px;
+            background: var(--input-bg);
+            border: 1px solid var(--input-border);
+            border-radius: 12px;
+            color: var(--text);
+            font-family: 'Inter', sans-serif;
+            font-size: 14px;
+            outline: none;
+            resize: vertical;
+            transition: border-color .2s, box-shadow .2s, background .2s;
+            line-height: 1.6;
+        }
+        textarea { min-height: 100px; }
+        textarea.tall { min-height: 130px; }
+        input::placeholder, textarea::placeholder { color: rgba(240,240,255,.2); }
+
+        input:focus, textarea:focus {
+            border-color: rgba(108,99,255,.6);
+            box-shadow: 0 0 0 3px rgba(108,99,255,.14);
+            background: rgba(108,99,255,.05);
+        }
+
+        /* char counter */
+        .meta-row {
+            display: flex; justify-content: flex-end;
+            margin-top: 5px;
+        }
+        .char-count {
+            font-family: 'Space Mono', monospace;
+            font-size: 10px; color: var(--muted);
+        }
+
+        /* status select */
+        .select-wrap { position: relative; }
+        .select-wrap svg.select-icon {
+            position: absolute; right: 14px; top: 50%;
+            transform: translateY(-50%);
+            width: 16px; height: 16px;
+            stroke: var(--muted); fill: none;
+            stroke-width: 2; stroke-linecap: round; stroke-linejoin: round;
+            pointer-events: none;
+        }
+        select {
+            width: 100%;
+            padding: 13px 40px 13px 42px;
+            background: var(--input-bg);
+            border: 1px solid var(--input-border);
+            border-radius: 12px;
+            color: var(--text);
+            font-family: 'Inter', sans-serif;
+            font-size: 14px;
+            outline: none;
+            appearance: none;
+            cursor: pointer;
+            transition: border-color .2s, box-shadow .2s, background .2s;
+        }
+        select option { background: #1a1f36; color: var(--text); }
+        select:focus {
+            border-color: rgba(108,99,255,.6);
+            box-shadow: 0 0 0 3px rgba(108,99,255,.14);
+        }
+
+        /* priority dots */
+        .priority-group {
+            display: flex; gap: 10px; flex-wrap: wrap;
+        }
+        .priority-opt { display: none; }
+        .priority-label {
+            display: inline-flex; align-items: center; gap: 7px;
+            padding: 8px 16px;
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            font-size: 13px; font-weight: 500; color: var(--muted);
+            cursor: pointer;
+            transition: all .18s;
+        }
+        .priority-label .dot {
+            width: 8px; height: 8px; border-radius: 50%;
+        }
+        .dot-low    { background: #10b981; }
+        .dot-medium { background: #f59e0b; }
+        .dot-high   { background: #ef4444; }
+
+        .priority-opt:checked + .priority-label {
+            border-color: rgba(108,99,255,.55);
+            background: rgba(108,99,255,.1);
+            color: var(--text);
+            box-shadow: 0 0 0 3px rgba(108,99,255,.12);
+        }
+
+        /* ── Actions ── */
+        .actions {
+            display: flex; gap: 12px; flex-wrap: wrap;
+            margin-top: 32px; padding-top: 28px;
+            border-top: 1px solid var(--glass-border);
+        }
+
+        .btn {
+            display: inline-flex; align-items: center; gap: 8px;
+            padding: 13px 26px;
+            border: none; border-radius: 12px;
+            font-family: 'Syne', sans-serif;
+            font-size: 14px; font-weight: 700;
+            cursor: pointer; text-decoration: none;
+            transition: transform .18s cubic-bezier(.34,1.56,.64,1), box-shadow .18s;
+        }
+        .btn:hover  { transform: translateY(-2px); }
+        .btn:active { transform: scale(.98); }
+        .btn svg {
+            width: 16px; height: 16px;
+            stroke: currentColor; fill: none;
+            stroke-width: 2; stroke-linecap: round; stroke-linejoin: round;
+        }
+
+        .btn-save {
+            position: relative; overflow: hidden;
+            background: linear-gradient(135deg, #6c63ff, #a78bfa);
+            color: #fff;
+            box-shadow: 0 4px 20px rgba(108,99,255,.35);
+            flex: 1; justify-content: center;
+        }
+        .btn-save:hover { box-shadow: 0 8px 32px rgba(108,99,255,.55); }
+        .btn-save::after {
+            content: '';
+            position: absolute; top: 0; left: -75%;
+            width: 50%; height: 100%;
+            background: linear-gradient(120deg, transparent, rgba(255,255,255,.22), transparent);
+            transform: skewX(-20deg);
+        }
+        .btn-save:hover::after { animation: shimmer .55s ease forwards; }
+        @keyframes shimmer { to { left: 130%; } }
+
+        .btn-back {
+            background: rgba(255,255,255,.05);
+            border: 1px solid var(--glass-border);
+            color: var(--muted);
+        }
+        .btn-back:hover { background: rgba(255,255,255,.09); color: var(--text); }
+
+        /* ── Responsive ── */
+        @media (max-width: 580px) {
+            .card { padding: 28px 20px 24px; border-radius: 18px; }
+            .field-row { grid-template-columns: 1fr; }
+            .header-text h1 { font-size: 1.45rem; }
+            .btn-save { flex: none; width: 100%; }
+            .actions { flex-direction: column-reverse; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="bg">
+    <div class="bg-noise"></div>
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+</div>
+
+<div class="scene">
+    <div class="page-wrap">
+
+        <!-- Failed Test Cases Button -->
+        <a href="/failed-tests/add"
+           style="
+   position:absolute;
+   top:25px;
+   right:150px;
+   padding:10px 18px;
+   background:linear-gradient(135deg,#ff9500,#ffb347);
+   color:white;
+   border-radius:10px;
+   text-decoration:none;
+   font-weight:600;
+   transition:all .3s;
+   "
+           onmouseover="this.style.transform='scale(1.08)'"
+           onmouseout="this.style.transform='scale(1)'"
+        >
+            Failed Tests
+        </a>
+
+        <!-- Logout Button -->
+        <a href="/logout"
+           style="
+   position:absolute;
+   top:25px;
+   right:30px;
+   padding:10px 18px;
+   background:linear-gradient(135deg,#ff4d6d,#ff758f);
+   color:white;
+   border-radius:10px;
+   text-decoration:none;
+   font-weight:600;
+   transition:all .3s;
+   "
+           onmouseover="this.style.transform='scale(1.08)'"
+           onmouseout="this.style.transform='scale(1)'"
+        >
+            Logout
+        </a>
+        <!-- Header -->
+        <div class="page-header">
+            <div class="header-icon">
+                <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><line x1="9" y1="15" x2="15" y2="15"/></svg>
+            </div>
+            <div class="header-text">
+
+                <h1>Add Test <span>Case</span></h1>
+            </div>
+        </div>
+
+        <!-- Form Card -->
+        <div class="card">
+            <form th:action="@{/testcase/add}" method="post">
+
+                <!-- GENERAL INFO -->
+                <p class="section-label">General Info</p>
+
+                <div class="field-row">
+
+                    <div class="field">
+                        <label>Test Case ID *</label>
+                        <div class="input-wrap">
+                            <input type="text" name="testCaseId" placeholder="TC_001" required>
+                        </div>
+                    </div>
+
+                    <div class="field">
+                        <label>Feature *</label>
+                        <div class="input-wrap">
+                            <input type="text" name="feature" placeholder="Login / Signup" required>
+                        </div>
+                    </div>
+
+                </div>
+
+                <div class="field">
+                    <label>Test Scenario *</label>
+                    <div class="input-wrap">
+                        <textarea name="testScenario" placeholder="Describe test scenario" required></textarea>
+                    </div>
+                </div>
+
+                <div class="field">
+                    <label>Preconditions</label>
+                    <div class="input-wrap">
+                        <textarea name="preconditions" placeholder="User should be on login page"></textarea>
+                    </div>
+                </div>
+
+                <!-- EXECUTION -->
+                <p class="section-label">Execution Details</p>
+
+                <div class="field">
+                    <label>Test Steps</label>
+                    <div class="input-wrap">
+<textarea name="testSteps" class="tall"
+          placeholder="1. Open app
+2. Enter username
+3. Enter password
+4. Click login"></textarea>
+                    </div>
+                </div>
+
+                <div class="field">
+                    <label>Test Data</label>
+                    <div class="input-wrap">
+                        <textarea name="testData" placeholder="username=test, password=123"></textarea>
+                    </div>
+                </div>
+
+                <!-- RESULTS -->
+                <p class="section-label">Results</p>
+
+                <div class="field-row">
+
+                    <div class="field">
+                        <label>Expected Result</label>
+                        <div class="input-wrap">
+                            <textarea name="expectedResult" placeholder="Login should be successful"></textarea>
+                        </div>
+                    </div>
+
+                    <div class="field">
+                        <label>Actual Result</label>
+                        <div class="input-wrap">
+                            <textarea name="actualResult" placeholder="Actual output"></textarea>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- STATUS -->
+                <div class="field">
+                    <label>Status</label>
+                    <div class="select-wrap">
+                        <select name="status">
+                            <option value="">Select Status</option>
+                            <option value="NOT_EXECUTED">Not Executed</option>
+                            <option value="PASS">Pass</option>
+                            <option value="FAIL">Fail</option>
+                            <option value="SKIP">Skip</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- ACTION BUTTONS -->
+                <div class="actions">
+
+                    <a th:href="@{/testcase/list}" class="btn btn-back">
+                        TestCases
+                    </a>
+
+                    <button type="submit" class="btn btn-save">
+                        Save Test Case
+                    </button>
+
+                </div>
+
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+    function counter(inputId, labelId, max) {
+        const len = document.getElementById(inputId).value.length;
+        const el  = document.getElementById(labelId);
+        el.textContent = `${len} / ${max}`;
+        el.style.color = len > max * .85 ? '#f59e0b' : 'var(--muted)';
+        if (len >= max) el.style.color = 'var(--error)';
+    }
+</script>
+</body>
+</html>

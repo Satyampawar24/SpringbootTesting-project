@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Welcome</title>
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        :root {
+            --bg: #05070f;
+            --glass: rgba(255,255,255,0.04);
+            --glass-border: rgba(255,255,255,0.09);
+            --accent: #6c63ff;
+            --accent2: #ff6584;
+            --text: #f0f0ff;
+            --muted: rgba(240,240,255,0.45);
+        }
+
+        html, body {
+            height: 100%;
+            font-family: 'Inter', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            overflow: hidden;
+        }
+
+        /* ── Background ── */
+        .bg {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+        }
+
+        /* image layer */
+        .bg-img {
+            position: absolute;
+            inset: 0;
+            background: url('./amini.png') center/cover no-repeat;
+            opacity: .18;
+        }
+
+        /* noise grain */
+        .bg-noise {
+            position: absolute;
+            inset: 0;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.06'/%3E%3C/svg%3E");
+            opacity: .5;
+        }
+
+        /* gradient orbs */
+        .orb {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(90px);
+            animation: drift 14s ease-in-out infinite alternate;
+        }
+        .orb-1 {
+            width: 520px; height: 520px;
+            background: radial-gradient(circle, rgba(108,99,255,.55) 0%, transparent 70%);
+            top: -120px; left: -100px;
+            animation-duration: 16s;
+        }
+        .orb-2 {
+            width: 400px; height: 400px;
+            background: radial-gradient(circle, rgba(255,101,132,.4) 0%, transparent 70%);
+            bottom: -80px; right: -60px;
+            animation-duration: 20s;
+            animation-delay: -5s;
+        }
+        .orb-3 {
+            width: 280px; height: 280px;
+            background: radial-gradient(circle, rgba(0,229,255,.25) 0%, transparent 70%);
+            top: 40%; left: 55%;
+            animation-duration: 12s;
+            animation-delay: -9s;
+        }
+
+        @keyframes drift {
+            from { transform: translate(0, 0) scale(1); }
+            to   { transform: translate(40px, 30px) scale(1.08); }
+        }
+
+        /* ── Layout ── */
+        .scene {
+            position: relative;
+            z-index: 1;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+        }
+
+        /* ── Card ── */
+        .card {
+            background: var(--glass);
+            border: 1px solid var(--glass-border);
+            backdrop-filter: blur(28px) saturate(160%);
+            -webkit-backdrop-filter: blur(28px) saturate(160%);
+            border-radius: 28px;
+            padding: 56px 52px 48px;
+            width: 100%;
+            max-width: 440px;
+            text-align: center;
+            box-shadow:
+                0 0 0 1px rgba(255,255,255,.04) inset,
+                0 32px 80px rgba(0,0,0,.55),
+                0 0 100px rgba(108,99,255,.12);
+            animation: cardIn .7s cubic-bezier(.22,1,.36,1) both;
+        }
+
+        @keyframes cardIn {
+            from { opacity: 0; transform: translateY(30px) scale(.97); }
+            to   { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        /* logo mark */
+        .logo-mark {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 64px; height: 64px;
+            background: linear-gradient(135deg, var(--accent), var(--accent2));
+            border-radius: 18px;
+            margin-bottom: 28px;
+            box-shadow: 0 8px 32px rgba(108,99,255,.45);
+            animation: cardIn .7s .1s cubic-bezier(.22,1,.36,1) both;
+        }
+        .logo-mark svg { width: 30px; height: 30px; fill: #fff; }
+
+        .card h1 {
+            font-family: 'Syne', sans-serif;
+            font-size: 2rem;
+            font-weight: 800;
+            letter-spacing: -.03em;
+            line-height: 1.1;
+            margin-bottom: 10px;
+            animation: cardIn .7s .15s cubic-bezier(.22,1,.36,1) both;
+        }
+
+        .card h1 .hi { color: var(--accent); }
+
+        .card p {
+            color: var(--muted);
+            font-size: 14.5px;
+            line-height: 1.6;
+            margin-bottom: 36px;
+            animation: cardIn .7s .2s cubic-bezier(.22,1,.36,1) both;
+        }
+
+        /* ── Buttons ── */
+        .btn-group {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            animation: cardIn .7s .25s cubic-bezier(.22,1,.36,1) both;
+        }
+
+        .btn {
+            position: relative;
+            width: 100%;
+            padding: 15px 24px;
+            border: none;
+            border-radius: 14px;
+            font-family: 'Syne', sans-serif;
+            font-size: 15px;
+            font-weight: 600;
+            letter-spacing: .01em;
+            cursor: pointer;
+            transition: transform .18s cubic-bezier(.34,1.56,.64,1), box-shadow .18s;
+            overflow: hidden;
+        }
+
+        .btn:hover  { transform: translateY(-3px); }
+        .btn:active { transform: translateY(0) scale(.98); }
+
+        /* Login — filled gradient */
+        .btn-login {
+            background: linear-gradient(135deg, #6c63ff 0%, #a78bfa 100%);
+            color: #fff;
+            box-shadow: 0 4px 24px rgba(108,99,255,.35);
+        }
+        .btn-login:hover { box-shadow: 0 8px 36px rgba(108,99,255,.55); }
+
+        /* shimmer on login */
+        .btn-login::after {
+            content: '';
+            position: absolute;
+            top: 0; left: -75%;
+            width: 50%; height: 100%;
+            background: linear-gradient(120deg, transparent, rgba(255,255,255,.22), transparent);
+            transform: skewX(-20deg);
+            transition: none;
+        }
+        .btn-login:hover::after {
+            animation: shimmer .55s ease forwards;
+        }
+        @keyframes shimmer {
+            to { left: 130%; }
+        }
+
+        /* Register — ghost */
+        .btn-register {
+            background: rgba(255,255,255,.05);
+            color: var(--text);
+            border: 1px solid var(--glass-border);
+            box-shadow: 0 2px 12px rgba(0,0,0,.2);
+        }
+        .btn-register:hover {
+            background: rgba(255,255,255,.09);
+            box-shadow: 0 4px 24px rgba(255,255,255,.07);
+        }
+
+        /* ── Divider ── */
+        .divider {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: var(--muted);
+            font-size: 12px;
+            letter-spacing: .08em;
+            text-transform: uppercase;
+            margin: 4px 0;
+        }
+        .divider::before,
+        .divider::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: var(--glass-border);
+        }
+
+        /* ── Footer ── */
+        .footer-note {
+            margin-top: 28px;
+            font-size: 12px;
+            color: var(--muted);
+            animation: cardIn .7s .3s cubic-bezier(.22,1,.36,1) both;
+        }
+        .footer-note a {
+            color: var(--accent);
+            text-decoration: none;
+            font-weight: 500;
+        }
+        .footer-note a:hover { text-decoration: underline; }
+
+        /* ── Responsive ── */
+        @media (max-width: 480px) {
+            .card {
+                padding: 44px 28px 36px;
+                border-radius: 22px;
+            }
+            .card h1 { font-size: 1.7rem; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- background layers -->
+<div class="bg">
+    <div class="bg-img"></div>
+    <div class="bg-noise"></div>
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+</div>
+
+<!-- main card -->
+<div class="scene">
+    <div class="card">
+
+        <!-- logo -->
+        <div class="logo-mark">
+            <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/>
+            </svg>
+        </div>
+
+        <h1>Welcome <span class="hi">Back</span></h1>
+        <p>Sign in to continue, or create a new account<br>to get started today.</p>
+
+        <div class="btn-group">
+            <button class="btn btn-login"    onclick="login()">Login</button>
+            <div class="divider">or</div>
+            <button class="btn btn-register" onclick="register()">Create an Account</button>
+        </div>
+
+        <p class="footer-note">
+            By continuing you agree to our <a href="#">Terms</a> &amp; <a href="#">Privacy Policy</a>.
+        </p>
+    </div>
+</div>
+
+<script>
+    function login()    { window.location.href = "/login"; }
+    function register() { window.location.href = "/register"; }
+</script>
+</body>
+</html>

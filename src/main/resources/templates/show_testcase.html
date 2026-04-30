@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>View Test Case</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #0f1229;
+            color: #fff;
+            padding: 30px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: auto;
+            background: #13182e;
+            padding: 30px;
+            border-radius: 10px;
+        }
+
+        h2 {
+            margin-bottom: 20px;
+            color: #00aaff;
+        }
+
+        .row {
+            margin-bottom: 15px;
+        }
+
+        .label {
+            font-weight: bold;
+            color: #a0aac4;
+        }
+
+        .value {
+            margin-top: 5px;
+        }
+
+        .status {
+            padding: 5px 10px;
+            border-radius: 5px;
+            display: inline-block;
+        }
+
+        .pass { background: green; }
+        .fail { background: red; }
+        .pending { background: orange; }
+        .blocked { background: gray; }
+
+        .btn {
+            display: inline-block;
+            margin-top: 20px;
+            padding: 10px 20px;
+            background: #0066ff;
+            color: white;
+            text-decoration: none;
+            border-radius: 5px;
+        }
+
+        .btn:hover {
+            background: #004dcc;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>Test Case Details</h2>
+
+    <div class="row">
+        <div class="label">Test Case ID</div>
+        <div class="value" th:text="${testcase.testCaseId}"></div>
+    </div>
+
+    <div class="row">
+        <div class="label">Feature</div>
+        <div class="value" th:text="${testcase.feature}"></div>
+    </div>
+
+    <div class="row">
+        <div class="label">Scenario</div>
+        <div class="value" th:text="${testcase.testScenario}"></div>
+    </div>
+
+    <div class="row">
+        <div class="label">Preconditions</div>
+        <div class="value" th:text="${testcase.preconditions}"></div>
+    </div>
+
+    <div class="row">
+        <div class="label">Steps</div>
+        <div class="value" th:text="${testcase.testSteps}"></div>
+    </div>
+
+    <div class="row">
+        <div class="label">Test Data</div>
+        <div class="value" th:text="${testcase.testData}"></div>
+    </div>
+
+    <div class="row">
+        <div class="label">Expected Result</div>
+        <div class="value" th:text="${testcase.expectedResult}"></div>
+    </div>
+
+    <div class="row">
+        <div class="label">Actual Result</div>
+        <div class="value" th:text="${testcase.actualResult}"></div>
+    </div>
+
+    <div class="row">
+        <div class="label">Status</div>
+        <div class="value">
+            <span th:class="'status ' + ${testcase.status.name().toLowerCase()}"
+                  th:text="${testcase.status}">
+            </span>
+        </div>
+    </div>
+
+    <a th:href="@{/testcase/list}" class="btn">Back to List</a>
+</div>
+
+</body>
+</html>

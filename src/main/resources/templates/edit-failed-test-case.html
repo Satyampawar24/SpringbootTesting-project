@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit Failed Test Case</title>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        :root {
+            --primary: #6366f1;
+            --primary-light: #818cf8;
+            --accent: #ec4899;
+            --danger: #f43f5e;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --dark: #0f172a;
+            --darker: #020617;
+            --light: #f1f5f9;
+            --text-primary: #f1f5f9;
+            --text-secondary: #cbd5e1;
+            --text-tertiary: #94a3b8;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes slideInLeft {
+            from {
+                opacity: 0;
+                transform: translateX(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        @keyframes gradientShift {
+            0%, 100% {
+                background-position: 0% 50%;
+            }
+            50% {
+                background-position: 100% 50%;
+            }
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                opacity: 1;
+            }
+            50% {
+                opacity: 0.5;
+            }
+        }
+
+        @keyframes shimmer {
+            0% {
+                transform: translateX(-100%);
+            }
+            100% {
+                transform: translateX(100%);
+            }
+        }
+
+        html, body {
+            min-height: 100vh;
+            background: linear-gradient(-45deg, var(--darker), #1a1f35, #2d1b4e, var(--dark));
+            background-size: 400% 400%;
+            animation: gradientShift 15s ease infinite;
+            color: var(--text-primary);
+            font-family: "Space Grotesk", sans-serif;
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        body {
+            padding: 60px 20px;
+        }
+
+        .container {
+            max-width: 920px;
+            margin: 0 auto;
+        }
+
+        .page-header {
+            margin-bottom: 50px;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 24px;
+            animation: slideInLeft 0.8s ease-out;
+        }
+
+        .header-content h1 {
+            font-size: 42px;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 12px;
+            background: linear-gradient(135deg, var(--primary-light) 0%, var(--accent) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            letter-spacing: -1px;
+        }
+
+        .header-content p {
+            color: var(--text-secondary);
+            font-size: 16px;
+        }
+
+        .header-meta {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            justify-content: flex-end;
+        }
+
+        .badge {
+            padding: 8px 16px;
+            border-radius: 50px;
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            border: 1.5px solid;
+            animation: fadeIn 0.8s ease-out 0.2s both;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .badge.open {
+            background: linear-gradient(135deg, rgba(244, 63, 94, 0.2) 0%, rgba(244, 63, 94, 0.1) 100%);
+            color: #ff6b7a;
+            border-color: rgba(244, 63, 94, 0.3);
+        }
+
+        .badge.closed {
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.2) 0%, rgba(16, 185, 129, 0.1) 100%);
+            color: #34d399;
+            border-color: rgba(16, 185, 129, 0.3);
+        }
+
+        .card {
+            background: rgba(15, 23, 42, 0.7);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(148, 163, 184, 0.1);
+            border-radius: 20px;
+            padding: 50px;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.5);
+            animation: fadeIn 0.8s ease-out 0.3s both;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.05) 0%, rgba(236, 72, 153, 0.05) 100%);
+            pointer-events: none;
+        }
+
+        .card > * {
+            position: relative;
+            z-index: 1;
+        }
+
+        .form-section {
+            margin-bottom: 40px;
+            animation: fadeIn 0.8s ease-out;
+        }
+
+        .form-section:nth-child(1) {
+            animation-delay: 0.4s;
+        }
+
+        .form-section:nth-child(2) {
+            animation-delay: 0.5s;
+        }
+
+        .form-section:nth-child(3) {
+            animation-delay: 0.6s;
+        }
+
+        .form-section:nth-child(4) {
+            animation-delay: 0.7s;
+        }
+
+        .section-title {
+            font-size: 13px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.12em;
+            color: var(--text-secondary);
+            margin-bottom: 24px;
+            padding-bottom: 14px;
+            border-bottom: 2px solid rgba(99, 102, 241, 0.2);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .section-title::before {
+            content: '';
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--accent) 100%);
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 28px;
+        }
+
+        .grid.full {
+            grid-template-columns: 1fr;
+        }
+
+        .field-wrapper {
+            display: flex;
+            flex-direction: column;
+            transition: all 0.3s ease;
+        }
+
+        .field-wrapper:hover {
+            transform: translateY(-2px);
+        }
+
+        label {
+            display: block;
+            margin-bottom: 10px;
+            color: var(--text-primary);
+            font-size: 14px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .required {
+            color: var(--danger);
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        input,
+        textarea,
+        select {
+            width: 100%;
+            padding: 14px 16px;
+            border: 1.5px solid rgba(148, 163, 184, 0.2);
+            border-radius: 12px;
+            background: rgba(30, 41, 59, 0.6);
+            color: var(--text-primary);
+            font: inherit;
+            font-size: 14px;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        textarea {
+            min-height: 110px;
+            resize: vertical;
+            font-family: "Fira Code", monospace;
+            font-size: 13px;
+        }
+
+        input::placeholder,
+        textarea::placeholder {
+            color: var(--text-tertiary);
+        }
+
+        input:hover,
+        textarea:hover,
+        select:hover {
+            border-color: rgba(99, 102, 241, 0.4);
+            background: rgba(30, 41, 59, 0.8);
+            box-shadow: 0 8px 16px rgba(99, 102, 241, 0.1);
+        }
+
+        input:focus,
+        textarea:focus,
+        select:focus {
+            outline: none;
+            border-color: var(--primary);
+            background: rgba(30, 41, 59, 0.95);
+            box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.2);
+        }
+
+        .helper-text {
+            margin-top: 8px;
+            color: var(--text-tertiary);
+            font-size: 12px;
+        }
+
+        .actions {
+            display: flex;
+            gap: 16px;
+            justify-content: flex-end;
+            margin-top: 50px;
+            padding-top: 30px;
+            border-top: 1px solid rgba(148, 163, 184, 0.1);
+            animation: fadeIn 0.8s ease-out 0.8s both;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 13px 32px;
+            border-radius: 12px;
+            border: none;
+            color: #fff;
+            text-decoration: none;
+            font-weight: 700;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: rgba(255, 255, 255, 0.1);
+            transition: left 0.3s ease;
+        }
+
+        .btn:hover::before {
+            left: 100%;
+        }
+
+        .btn-secondary {
+            background: rgba(148, 163, 184, 0.1);
+            border: 1.5px solid rgba(148, 163, 184, 0.2);
+            color: var(--text-primary);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(99, 102, 241, 0.1);
+            border-color: var(--primary);
+            color: var(--primary-light);
+            transform: translateY(-2px);
+            box-shadow: 0 12px 24px rgba(99, 102, 241, 0.2);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--accent) 100%);
+            box-shadow: 0 12px 24px rgba(99, 102, 241, 0.3);
+            background-size: 200% 200%;
+            animation: gradientShift 6s ease infinite;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 20px 40px rgba(99, 102, 241, 0.4);
+        }
+
+        .btn-primary:active {
+            transform: translateY(-1px);
+        }
+
+        @media (max-width: 768px) {
+            body {
+                padding: 40px 16px;
+            }
+
+            .card {
+                padding: 32px 24px;
+            }
+
+            .page-header {
+                flex-direction: column;
+            }
+
+            .header-meta {
+                justify-content: flex-start;
+            }
+
+            .header-content h1 {
+                font-size: 32px;
+            }
+
+            .grid {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+
+            .actions {
+                flex-direction: column;
+            }
+
+            .btn {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="page-header">
+        <div class="header-content">
+            <h1>✏️ Edit Failed Test Case</h1>
+            <p>Update test details and failure information</p>
+        </div>
+        <div class="header-meta">
+            <div class="badge open" th:if="${failedTest.status == 'OPEN'}">
+                <span>● </span>Open
+            </div>
+            <div class="badge closed" th:unless="${failedTest.status == 'OPEN'}">
+                <span>✓ </span>Closed
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <form th:action="@{/failed-tests/edit/{id}(id=${failedTest.id})}"
+              th:object="${failedTest}"
+              method="post">
+
+            <input type="hidden" th:field="*{id}" />     <!-- Basic Information Section -->
+            <div class="form-section">
+                <div class="section-title">Basic Information</div>
+                <div class="grid">
+                    <div class="field-wrapper">
+                        <label for="testCaseId">Test Case ID <span class="required">*</span></label>
+                        <input id="testCaseId" type="text" th:field="*{testCaseId}" required>
+                        <div class="helper-text">Unique identifier</div>
+                    </div>
+
+                    <div class="field-wrapper">
+                        <label for="feature">Feature <span class="required">*</span></label>
+                        <input id="feature" type="text" th:field="*{feature}" required>
+                        <div class="helper-text">Feature under test</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Test Details Section -->
+            <div class="form-section">
+                <div class="section-title">Test Details</div>
+                <div class="grid full">
+                    <div class="field-wrapper full">
+                        <label for="testScenario">Test Scenario <span class="required">*</span></label>
+                        <textarea id="testScenario" th:field="*{testScenario}" required></textarea>
+                        <div class="helper-text">What is being tested?</div>
+                    </div>
+
+                    <div class="field-wrapper full">
+                        <label for="testSteps">Test Steps <span class="required">*</span></label>
+                        <textarea id="testSteps" th:field="*{testSteps}" required></textarea>
+                        <div class="helper-text">Step-by-step execution</div>
+                    </div>
+
+                    <div class="field-wrapper full">
+                        <label for="expectedResult">Expected Result <span class="required">*</span></label>
+                        <textarea id="expectedResult" th:field="*{expectedResult}" required></textarea>
+                        <div class="helper-text">Expected outcome</div>
+                    </div>
+
+                    <div class="field-wrapper full">
+                        <label for="actualResult">Actual Result <span class="required">*</span></label>
+                        <textarea id="actualResult" th:field="*{actualResult}" required></textarea>
+                        <div class="helper-text">Observed behavior</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Failure Analysis Section -->
+            <div class="form-section">
+                <div class="section-title">Failure Analysis</div>
+                <div class="grid full">
+                    <div class="field-wrapper full">
+                        <label for="failureReason">Failure Reason <span class="required">*</span></label>
+                        <textarea id="failureReason" th:field="*{failureReason}" required></textarea>
+                        <div class="helper-text">Root cause analysis</div>
+                    </div>
+
+                    <div class="field-wrapper full">
+                        <label for="errorLog">Error Log</label>
+                        <textarea id="errorLog" th:field="*{errorLog}"></textarea>
+                        <div class="helper-text">Error details and logs</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Environment & Execution Section -->
+            <div class="form-section">
+                <div class="section-title">Environment & Execution</div>
+                <div class="grid">
+                    <div class="field-wrapper">
+                        <label for="environment">Environment <span class="required">*</span></label>
+                        <select id="environment" th:field="*{environment}" required>
+                            <option value="">Select environment</option>
+                            <option value="Development">Development</option>
+                            <option value="QA">QA</option>
+                            <option value="Staging">Staging</option>
+                            <option value="Production">Production</option>
+                        </select>
+                        <div class="helper-text">Execution environment</div>
+                    </div>
+
+                    <div class="field-wrapper">
+                        <label for="executionTime">Execution Time</label>
+                        <input id="executionTime" type="text" th:field="*{executionTime}">
+                        <div class="helper-text">Duration</div>
+                    </div>
+
+                    <div class="field-wrapper">
+                        <label for="status">Status <span class="required">*</span></label>
+                        <select id="status" th:field="*{status}" required>
+                            <option value="OPEN">OPEN</option>
+                            <option value="CLOSED">CLOSED</option>
+                        </select>
+                        <div class="helper-text">Defect status</div>
+                    </div>
+
+                    <div class="field-wrapper">
+                        <label for="screenshotPath">Screenshot Path</label>
+                        <input id="screenshotPath" type="text" th:field="*{screenshotPath}">
+                        <div class="helper-text">Screenshot location</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Actions -->
+            <div class="actions">
+                <a th:href="@{/failed-tests/list}" class="btn btn-secondary">Cancel</a>
+                <button type="submit" class="btn btn-primary">Update Test Case</button>
+            </div>
+        </form>
+    </div>
+</div>
+</body>
+</html>
